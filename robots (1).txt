@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sadiq-uae.vercel.app/sitemap.xml
