@@ -20,3 +20,8 @@ The website at https://sadiq-uae.vercel.app. Plain HTML, CSS and JavaScript, wit
 **Test on your computer:** install Node.js, then run `node tools/demo/start.mjs` and open http://localhost:4173. The live database is off there, so tests cannot reach the real email list, scans or visitor numbers.
 
 **Changing the web address:** update `SITE_URL` at the top of `index.html`. Visits, sign-ups and results are recorded only on that address.
+
+## Test results and the email extension
+
+- **Admin > Test Results** runs `data/test-messages.js` through the real checker in the browser. Nothing is saved to the database.
+- **`extension/`** is the Gmail and Outlook extension for Chrome and Edge. Run `node tools/build-extension.mjs` after any change to the directory, then load the folder or zip it for the Chrome Web Store.

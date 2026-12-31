@@ -6,6 +6,6 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 http.createServer((req, res) => {
   const name = decodeURIComponent(new URL(req.url, 'http://x').pathname), file = path.join(root, name === '/' ? 'index.html' : name);
   if (!file.startsWith(root + path.sep) || path.relative(root, file).split(path.sep).some(x => x.startsWith('.')) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; return res.end('Not found'); }
-  let body = fs.readFileSync(file); if (name === '/') body = String(body).replace('</body>', '<script src="/tools/demo/messages.js"></script>\n<script src="/tools/demo/panel.js"></script>\n</body>');
+  let body = fs.readFileSync(file); if (name === '/') body = String(body).replace('</body>', '<script src="/data/test-messages.js"></script>\n<script src="/tools/demo/panel.js"></script>\n</body>');
   res.setHeader('content-type', TYPES[path.extname(file)] || 'application/octet-stream'); res.setHeader('cache-control', 'no-store'); res.end(body);
 }).listen(port, '127.0.0.1', () => console.log(`Sadiq demo is running. Open http://localhost:${port} in your browser. Press Ctrl + C here to stop it.`));

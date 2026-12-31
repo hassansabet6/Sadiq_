@@ -309,10 +309,10 @@ const FORM_ENDPOINT = '';  // Optional. A free Formspree address, if you also wa
         <div class="mt-5 flex flex-wrap gap-3"><a id="scLink" class="btn-primary min-h-11 cursor-grab text-sm" draggable="true" href="#">Check in Sadiq</a><button type="button" id="scCopy" class="btn">Copy it instead</button></div>
         <p id="scNote" class="mt-3 text-sm text-body" role="status">It works on a computer. On a phone, copy the message and paste it on the Verify page.</p>
         <p class="mt-4 border-t border-line pt-4 text-sm text-body">The shortcut cannot read your inbox. It takes only the text you selected, at the moment you press it, and the text stays in your browser. Some company computers block bookmarks like this one.</p></section>
-      <section class="card p-5 sm:p-6"><h2 class="text-xl font-semibold">The extension, coming later</h2>
-        <p class="mt-2 text-body">A Sadiq badge beside each sender, so you can see a mismatch before you open the email. It is not built yet. Join early access to try it first.</p>
-        <div class="x-mock mt-5" aria-label="Picture of the planned badge"><header aria-hidden="true"><i></i><i></i><i></i></header><ul class="divide-y divide-line text-sm"><li class="flex flex-wrap items-center gap-x-3 gap-y-1 p-3.5"><span class="font-medium">RTA</span><span class="min-w-0 flex-1 truncate text-body">ask@rta.ae</span><span class="x-badge bg-low-soft text-low"><i data-lucide="circle-check" class="i"></i>Matches</span></li><li class="flex flex-wrap items-center gap-x-3 gap-y-1 p-3.5"><span class="font-medium">RTA</span><span class="min-w-0 flex-1 truncate text-body">notice@rta-fines.example</span><span class="x-badge bg-high-soft text-high"><i data-lucide="circle-x" class="i"></i>Does not match</span></li></ul></div>
-        <p class="mt-2 text-sm text-body">A picture of the plan. The final look may change.</p>
+      <section class="card p-5 sm:p-6"><h2 class="text-xl font-semibold">The extension, being tested</h2>
+        <p class="mt-2 text-body">A Sadiq badge beside each sender, so you can see a mismatch before you open the email. It is built and being tested before it goes to the Chrome Web Store. Join early access to try it first.</p>
+        <div class="x-mock mt-5" aria-label="Picture of the badge"><header aria-hidden="true"><i></i><i></i><i></i></header><ul class="divide-y divide-line text-sm"><li class="flex flex-wrap items-center gap-x-3 gap-y-1 p-3.5"><span class="font-medium">RTA</span><span class="min-w-0 flex-1 truncate text-body">ask@rta.ae</span><span class="x-badge bg-low-soft text-low"><i data-lucide="circle-check" class="i"></i>Matches</span></li><li class="flex flex-wrap items-center gap-x-3 gap-y-1 p-3.5"><span class="font-medium">RTA</span><span class="min-w-0 flex-1 truncate text-body">notice@rta-fines.example</span><span class="x-badge bg-high-soft text-high"><i data-lucide="circle-x" class="i"></i>Does not match</span></li></ul></div>
+        <p class="mt-2 text-sm text-body">An example. The final look may change.</p>
         <form id="scForm" class="mt-5" novalidate><label class="lab" for="scMail">Your email</label><div class="flex flex-wrap gap-3"><input id="scMail" type="email" class="field min-w-0 flex-1 basis-52" maxlength="200" autocomplete="email"><button class="btn-primary min-h-11 text-sm">Join Early Access</button></div><p id="scErr" class="mt-2 text-sm text-high empty:hidden" role="alert"></p><p class="mt-2 text-sm text-body">One email when it is ready. Nothing else.</p></form>
         <p id="scDone" class="mt-5 rounded-md bg-low-soft p-4 text-low" role="status" hidden></p></section>
     </div>
@@ -442,6 +442,7 @@ const FORM_ENDPOINT = '';  // Optional. A free Formspree address, if you also wa
         <button class="atab" role="tab" id="at-visitors" aria-controls="ap-visitors" aria-selected="true">Visitors</button>
         <button class="atab" role="tab" id="at-overview" aria-controls="ap-overview" aria-selected="false" tabindex="-1">Checks &amp; Reports</button>
         <button class="atab" role="tab" id="at-people" aria-controls="ap-people" aria-selected="false" tabindex="-1">Email List</button>
+        <button class="atab" role="tab" id="at-tests" aria-controls="ap-tests" aria-selected="false" tabindex="-1">Test Results</button>
         <button class="atab" role="tab" id="at-requests" aria-controls="ap-requests" aria-selected="false" tabindex="-1">Directory Requests <span id="reqBadge" class="ml-1 rounded bg-med-soft px-2 py-0.5 text-sm text-med tabular-nums" hidden></span></button>
       </div>
       <div id="ap-visitors" role="tabpanel" aria-labelledby="at-visitors">
@@ -463,10 +464,19 @@ const FORM_ENDPOINT = '';  // Optional. A free Formspree address, if you also wa
           </div>
           <details class="card mt-6"><summary class="flex cursor-pointer items-center gap-2 p-5 font-semibold"><i data-lucide="chevron-right" class="i chev"></i>What these numbers mean</summary><ul class="space-y-2 border-t border-line p-5 text-sm text-body">
             <li><span class="font-medium text-ink">Unique visitors</span> are browsers, not people. The same person on a phone and a laptop counts as two. Clearing the browser counts as a new visitor.</li>
-            <li><span class="font-medium text-ink">Not counted:</span> people who switch sharing off, browsers that ask not to be tracked, known bots, sample checks, test copies, and any browser where you signed in as admin.</li>
+            <li><span class="font-medium text-ink">Not counted:</span> people who switch sharing off, browsers that ask not to be tracked, automated visits, sample and test checks, test copies, and any browser where you signed in as admin.</li>
             <li><span class="font-medium text-ink">Conversion rate</span> is the share of counted visitors who gave an email address. Email sign-ups come from the list itself, so the two can differ slightly.</li>
             <li><span class="font-medium text-ink">Country and city</span> come from the internet connection. A VPN or mobile network can show another place.</li>
             <li id="mGate"></li></ul></details>
+        </div>
+      </div>
+      <div id="ap-tests" role="tabpanel" aria-labelledby="at-tests" hidden>
+        <div class="mt-6 flex flex-wrap items-end justify-between gap-4"><div><h2 class="h2">How well Sadiq catches scams</h2><p class="mt-2 max-w-2xl text-body">120 test messages, fake and genuine, go through the same checker your visitors use. The messages are invented and the results are real. They are never added to your visitor numbers. They were written while building the checker, so they are not independent proof of accuracy.</p></div><button type="button" class="btn-primary min-h-11 text-sm" id="tRun">Run the test</button></div>
+        <p id="tSay" class="mt-4 text-sm text-body" role="status"></p>
+        <div id="tBody" hidden>
+          <div id="tTiles" class="x-tiles x-three mt-6"></div>
+          <div class="mt-6 flex flex-wrap items-end gap-3"><div style="width:14rem"><label class="lab" for="tShow">Show</label><select id="tShow" class="field"><option value="">All messages</option><option value="miss">Different from expected</option><option value="high">High Risk</option><option value="med">Unverified</option><option value="low">Verified</option></select></div></div>
+          <div class="card mt-4 overflow-x-auto"><table class="x-table"><thead><tr class="border-b border-line"><th class="p-3 font-medium">Test message</th><th class="p-3 font-medium">Expected</th><th class="p-3 font-medium">Sadiq said</th><th class="p-3 font-medium">Score</th></tr></thead><tbody id="tRows" class="divide-y divide-line align-top"></tbody></table></div>
         </div>
       </div>
       <div id="ap-people" role="tabpanel" aria-labelledby="at-people" hidden>
@@ -1922,7 +1932,7 @@ async function sendRequest(x) {
 }
 
 /* --- Admin tabs --- */
-const ADMIN_TABS = ['visitors', 'overview', 'people', 'requests'];
+const ADMIN_TABS = ['visitors', 'overview', 'people', 'tests', 'requests'];
 function setAdmin(k, focus) { for (const x of ADMIN_TABS) { const on = x === k; $('at-' + x).setAttribute('aria-selected', on); $('at-' + x).tabIndex = on ? 0 : -1; $('ap-' + x).hidden = !on; if (on && focus) $('at-' + x).focus(); } }
 for (const k of ADMIN_TABS) { $('at-' + k).onclick = () => setAdmin(k); $('at-' + k).onkeydown = e => { const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (step) setAdmin(ADMIN_TABS.at((ADMIN_TABS.indexOf(k) + step) % ADMIN_TABS.length), true); }; }
 
@@ -2073,6 +2083,7 @@ async function clearScans() { if (!confirm(`Delete all ${cloudTotal} scans from 
 <script src="js/work.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/dashboard.js"></script>
+<script src="js/tests.js"></script>
 <script>
 loadRegistry(); drawAll(); load(); loadInbox(); loadRequests(); drawLog(); drawKind(); drawWords(); show(pageOf()); icons(); drawFree(); startCloud();
 </script>
