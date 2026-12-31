@@ -64,3 +64,7 @@
 .x-rows small{color:var(--color-body);font-size:.875rem;text-align:right;font-variant-numeric:tabular-nums}
 @media print{.x-tab,.x-pop{display:none}}
 .basis-52{flex-basis:13rem}.cursor-grab{cursor:grab}.gap-x-3{column-gap:.75rem}.gap-y-1{row-gap:.25rem}.mt-10{margin-top:2.5rem}.p-3\.5{padding:.875rem}
+@media (min-width:40rem){.x-three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:39.99rem){.x-three{grid-template-columns:1fr}}
+.x-table{width:100%;min-width:44rem;text-align:left;font-size:.875rem;border-collapse:collapse}
+.x-table td{vertical-align:top}.x-table tr+tr,.x-table tbody tr{border-top:1px solid var(--color-line)}

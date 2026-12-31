@@ -1,6 +1,6 @@
 /* =====================================================================
    120 TEST MESSAGES. All invented. Different from the samples on the website.
-   They are for testing on your own computer only and are never published.
+   They run in Admin > Test Results, and with tools/demo/start.mjs. They never touch the real numbers.
    want: low = Verified, med = Unverified, high = High Risk.   note: true = the soft note should appear.
    ===================================================================== */
 (typeof window === 'undefined' ? globalThis : window).SADIQ_DEMO_MESSAGES = [
