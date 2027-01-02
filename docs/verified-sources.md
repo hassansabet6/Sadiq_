@@ -1,6 +1,8 @@
 # Verified sources
 
-150 organisations. 107 have contacts copied from an official page, and 43 are confirmed by official domain only.
+153 organisations. 107 have contacts copied from an official page, and 46 are confirmed by official domain only.
+
+6 official X accounts are on file in `data/handles.js`. @uaedgov, @tdrauae and @Abudhabi_tamm are named by u.ae. @modgovae, @NCEMAUAE and @moiuae are named in Emirates 24|7 reports that quote them (2 January 2027), and in the What's On and Dubai OFW lists of official UAE accounts.
 
 No organisation was found to publish its SMS sender names, so none is listed.
 
@@ -80,6 +82,9 @@ Left out because no official address could be confirmed: Saudi National Bank (UA
 | Ministry of Health and Prevention (MoHAP) | Government | mohap.gov.ae | Not confirmed (domain only) | Not confirmed | https://mohap.gov.ae/en/about-us/contact-us | Official domain only. The page could not be read or shows no usable contact, so no mailbox or phone is listed | 2026-12-30 |
 | Ministry of Economy and Tourism | Government | moet.gov.ae, moec.gov.ae, economy.ae | antidumping@economy.ae | 8001222 | https://www.moet.gov.ae/en/-/contact-the-ministry-of-economy | Contacts copied from the organisation's own page | 2026-12-30 |
 | Ministry of Education | Government | moe.gov.ae | Not confirmed (domain only) | Not confirmed | https://moe.gov.ae/en/pages/contact-us.aspx | Official domain only. The page could not be read or shows no usable contact, so no mailbox or phone is listed | 2026-12-30 |
+| Ministry of Defence | Government | mod.gov.ae | Not confirmed (domain only) | Not confirmed | https://mod.gov.ae/ | Official domain only. The .gov.ae site names the ministry as its owner, and shows no contact details | 2027-01-02 |
+| NCEMA (National Emergency Crisis and Disasters Management Authority) | Government | ncema.gov.ae | Not confirmed (domain only) | Not confirmed | https://u.ae/en/information-and-services/justice-safety-and-the-law/entities-responsible-for-security-and-safety-in-the-uae/crisis-and-emergency-ncema | Official domain only. The .gov.ae address is active, and u.ae describes the authority. Its own site could not be read | 2027-01-02 |
+| UAE Government Portal (U.ae) | Government | u.ae | Not confirmed (domain only) | Not confirmed | https://u.ae/en/Help/FAQs/about-this-portal | Official domain only. The portal says it is run by TDRA | 2027-01-02 |
 | Ministry of Foreign Affairs (MoFA) | Government | mofa.gov.ae | Not confirmed (domain only) | Not confirmed | https://www.mofa.gov.ae/en/missions/ | Official domain only. The page could not be read or shows no usable contact, so no mailbox or phone is listed | 2026-12-30 |
 | Ministry of Justice | Government | moj.gov.ae | Not confirmed (domain only) | Not confirmed | https://www.moj.gov.ae/en/contact-us.aspx | Official domain only. The page could not be read or shows no usable contact, so no mailbox or phone is listed | 2026-12-30 |
 | Ministry of Higher Education and Scientific Research | Government | mohesr.gov.ae | info@mohesr.gov.ae | 800511 | https://u.ae/en/help/contact-us/the-government | Contacts copied from an official UAE government page | 2026-12-30 |

@@ -6,6 +6,7 @@ The website at https://sadiq-uae.vercel.app. Plain HTML, CSS and JavaScript, wit
 | --- | --- |
 | `index.html` | The pages, the design and the checking engine |
 | `data/registry.js` | The Official Directory. Add or correct an organisation here |
+| `data/handles.js` | Official X accounts. Used to check an @name or an x.com link |
 | `data/hints.js` | How each organisation's name is recognised in a message |
 | `data/work-checks.js` | The Pre-Flight Check steps |
 | `js/` | Directory page, Work Checks page, email list and free checks, soft note, dashboard |

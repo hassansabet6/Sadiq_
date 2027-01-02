@@ -90,7 +90,7 @@ const FORM_ENDPOINT = '';  // Optional. A free Formspree address, if you also wa
           <button type="button" class="seg" role="tab" id="q-file" aria-controls="qp-file" aria-selected="false" tabindex="-1">SadiqFiles</button>
         </div>
         <div id="qp-text" role="tabpanel" aria-labelledby="q-text" class="mt-4">
-          <label for="qmsg" class="block text-sm font-medium mb-1.5">Paste an email, SMS, WhatsApp message or link</label>
+          <label for="qmsg" class="block text-sm font-medium mb-1.5">Paste an email, SMS, WhatsApp message, link or X account</label>
           <textarea id="qmsg" dir="auto" rows="5" maxlength="20000" class="field resize-y"></textarea>
           <label for="qsender" class="mt-3 block text-sm font-medium mb-1.5">Sender email or phone <span class="font-normal text-body">(optional)</span></label>
           <input id="qsender" class="field" autocomplete="off" maxlength="200">
@@ -600,6 +600,7 @@ const FORM_ENDPOINT = '';  // Optional. A free Formspree address, if you also wa
 
 <script src="data/registry.js"></script>
 <script src="data/hints.js"></script>
+<script src="data/handles.js"></script>
 <script src="data/work-checks.js"></script>
 <script>
 'use strict';
@@ -848,6 +849,26 @@ function readHeaders(text) {
   const auth = get('Authentication-Results') || '', verdict = k => auth.match(new RegExp('\\b' + k + '=(\\w+)', 'i'))?.[1].toLowerCase() || null;
   return { body: top.replace(/[^\n]/g, ' ') + text.slice(top.length), h: { from: get('From'), reply: get('Reply-To'), spf: verdict('spf'), dkim: verdict('dkim'), dmarc: verdict('dmarc') } };
 }
+/* X (Twitter) accounts: an @name, or a link to an x.com profile or post. Only the exact official name matches.
+   A name is called a lookalike when it is the official name with something added, or differs only by lookalike
+   characters or one extra, missing or swapped letter. A different letter is never enough: @moeuae and @moiuae are both real ministries. */
+const X_HOSTS = new Set(['x.com', 'twitter.com', 'mobile.twitter.com', 'mobile.x.com']), X_PAGES = new Set('home search explore i intent share hashtag login settings messages notifications compose signup tos privacy'.split(' '));
+function slipped(a, b) { // One letter added, dropped or swapped with its neighbour.
+  if (a.length === b.length) { const i = [...a].findIndex((c, k) => c !== b[k]); return i >= 0 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2); }
+  const [s, l] = a.length < b.length ? [a, b] : [b, a]; return l.length - s.length === 1 && [...l].some((_, i) => l.slice(0, i) + l.slice(i + 1) === s);
+}
+function readHandle(name) {
+  const list = window.SADIQ_HANDLES || [], low = name.toLowerCase(), fold = s => s.toLowerCase().replace(/_/g, '').replace(/0/g, 'o').replace(/[1l]/g, 'i').replace(/3/g, 'e').replace(/5/g, 's').replace(/rn/g, 'm').replace(/vv/g, 'w'), f = fold(name);
+  const of = h => ENTITIES.find(e => e.domains.includes(h.domain)) || null, hit = list.find(h => h.handle.toLowerCase() === low); if (hit) return { official: hit.handle, e: of(hit), exact: true };
+  const near = list.find(h => { const g = fold(h.handle); return f === g || (g.length >= 6 && (f.startsWith(g) || f.endsWith(g))) || (g.length >= 8 && slipped(f, g)); }); return near ? { official: near.handle, e: of(near), exact: false } : { official: null, e: null, exact: false };
+}
+function findHandles(body, links) {
+  const out = [], add = (name, at, raw, link) => { const k = readHandle(name); if (!out.some(x => x.name.toLowerCase() === name.toLowerCase())) out.push({ name, at, raw, link, ...k }); };
+  for (const l of links) { if (l.at == null || l.user || l.exact !== l.full || !X_HOSTS.has(l.host)) continue; const n = l.raw.replace(/^https?:\/\//i, '').match(/^[^/?#]+\/@?([A-Za-z0-9_]{2,30})(?=$|[/?#.,;:!)])/)?.[1]; if (n && !X_PAGES.has(n.toLowerCase())) { add(n, l.at, l.raw, l); const x = out.at(-1); if (x.link === l) x.post = /^[^/?#]+\/[^/?#]+\/[^?#]/.test(l.raw.replace(/^https?:\/\//i, '')); } }
+  const rest = links.reduce((s, l) => l.at == null ? s : s.slice(0, l.at) + ' '.repeat(l.raw.length) + s.slice(l.at + l.raw.length), body);
+  for (const x of all(/(?<![\p{L}\p{N}_.@/%+-])@([A-Za-z0-9_]{4,30})(?![\p{L}\p{N}_@-]|\.[\p{L}\p{N}])/gu, rest)) add(x[1], x.index, x[0], null);
+  return out;
+}
 function readMessage(input, senderInput, file) {
   const text = input.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"'), { body, h } = file ? { body: text, h: null } : readHeaders(text);
   const { links, emails } = findAddresses(body), type = file ? documentType(body) : null, doc = file && type !== 'message';
@@ -860,7 +881,9 @@ function readMessage(input, senderInput, file) {
   const head = doc ? prose.split('\n').filter(x => x.trim()).slice(0, 5).join('\n') : prose, named = ENTITIES.filter(e => e.re.test(sender?.display || '')), claimed = uniq([...named, ...ENTITIES.filter(e => e.re.test(head) && !e.common && !(doc && e.bank && !['statement', 'receipt'].includes(type)))].map(e => e.name)).map(n => ENTITIES.find(e => e.name === n));
   const company = (prose.match(/\b[A-Z][\w&]+(?:[ ][A-Z][\w&]+){0,3}[ ](?:LLC|L\.L\.C|Ltd|Limited|FZE|FZCO|DMCC|PJSC|Bank|Group|Holdings?|Recruitment|Trading|Careers)\b/)|| []).find((x, i) => !i && !ENTITIES.some(e => e.re.test(x)));
   const phones = [...all(/\b(?:call|dial|phone|tel|contact)\b[^\d\n]{0,20}(\d{3,5})\b(?![\d-]|\s\d)|\b([86]00[ -]?\d{3,4})\b(?![ -]?\d)/gi, prose).map(m => { const raw = m[1] || m[2]; return { raw, at: m.index + m[0].indexOf(raw), num: raw.replace(/[ -]/g, '') }; }), ...all(/(?:(?:\+|\b00)\d|\b0[2-9]|\b800|\b600)[\d\s()-]{5,14}\d/g, prose.replace(/\b[A-Z]{2}\d{2}(?:[ -]?\d){8,30}|\d(?:[ -]?\d){14,}/g, x => blank(x.length))).map(m => ({ raw: m[0].trim(), at: m.index, num: m[0].replace(/[\s()-]/g, '').replace(/^00/, '+') }))];
-  return { input, text, body, prose, h, file, type, doc, links, emails, contacts, sender, claimed, company, phones };
+  /* Alone means that nothing but the account was pasted. Inside a message, a real account name is only a name anyone can type. */
+  const handles = file ? [] : findHandles(body, links), alone = handles.length === 1 && !sender && body.trim() === handles[0].raw.trim();
+  return { input, text, body, prose, h, file, type, doc, links, emails, contacts, sender, claimed, company, phones, handles, alone };
 }
 
 /* ---------------------------------------------------------------------
@@ -1130,6 +1153,7 @@ function findClaim(m, chosen) {
     if (co < 0) return { e: first.e, how: 'the name used in the message', weak: true };
   }
   const l = [...m.links, ...m.contacts].find(x => owner(x.host)); if (l && !m.company) return { e: owner(l.host), how: 'the web address it uses' };
+  const x = m.handles.find(x => x.e && (m.alone || !x.exact)); if (x) return { e: x.e, how: 'the X account name' };
   return { e: null, how: '' };
 }
 
@@ -1137,6 +1161,7 @@ async function verify(input, senderInput, step = () => {}, file = null, chosen =
   await Promise.race([cloudReady, new Promise(ok => setTimeout(ok, 4000))]); // Make sure the latest official list is loaded.
   const m = readMessage(input, senderInput, file), targets = new Map(); m.chosen = chosen; m.claim = findClaim(m, chosen);
   [...(m.sender?.type === 'email' ? [m.sender] : []), ...m.links, ...m.contacts].forEach(l => {
+    if (m.handles.some(x => x.link === l && x.e)) return; // An X account is compared by name. Looking up x.com would prove nothing.
     if (l.invalid || badHost(l.full) || /^\d+(?:\.\d+){3}$/.test(l.host)) return;
     const mail = m.links.indexOf(l) < 0, o = targets.get(l.host);
     if (!o) targets.set(l.host, { host: l.host, full: l.full, mail, sender: l === m.sender }); else { if (!mail) o.full = l.full; o.mail ||= mail; }
@@ -1171,7 +1196,14 @@ function assess(m, domains, web, skipped = [], fixes = new Set()) {
     const typed = l.domain ?? l.exact; if (typed === l.full && !l.user) return null; if (l.foreign && !/[a-z]/i.test(typed.replace(/\.[a-z]+$/i, ''))) return null; // A genuine non-Latin address.
     return l.foreign ? charDiff(typed, l.looks) : charDiff(typed, l.full);
   };
+  for (const x of m.handles) {
+    const found = '@' + x.name, own = x.e && '@' + x.official;
+    if (x.exact && x.e) row('X account', found, own, !m.alone ? 'info' : x.post ? 'unverified' : 'match', m.alone && x.post ? 'X opens a post even when the name in the link is wrong. Check the account shown above the post' : m.alone ? `All ${x.name.length} characters match the official X account of ${x.e.name}` : 'This is a real official account, but anyone can type its name in a message. Open the account itself to check', { at: x.at, raw: x.raw });
+    else if (x.e) row('X account', found, own, 'mismatch', `Not the official X account of ${x.e.name}, which is ${own}`, { at: x.at, raw: x.raw });
+    else if (m.alone) row('X account', found, 'No official account on file matches', 'unverified', 'Not being listed does not make it fake');
+  }
   for (const l of m.links) {
+    if (m.handles.some(x => x.link === l && (x.e || m.alone))) continue;
     if (!once('u' + l.exact)) { if (onFile.has(l.exact)) paint(l, true); continue; }
     if (!e) {
       const b = broken(l), bad = badHost(l.exact.slice(l.exact.lastIndexOf('@') + 1));
@@ -1259,10 +1291,10 @@ function assess(m, domains, web, skipped = [], fixes = new Set()) {
     row('Live DNS / RDAP', `${d.host} \u2192 ${d.ip[0] || 'no A record'}${has.length ? ' (' + has.join(', ') + ')' : ''}`, RULE, lack.length || (days != null && days < 90) ? 'unverified' : 'match', `${lack.length ? 'Missing ' + lack.join(' and ') : 'Active, which does not show who owns it'}. ${age}`);
   }
   for (const k of ['Live DNS / RDAP', 'Phone / Number', 'Email address', 'Domain / URL']) if (!rows.some(r => r.kind === k)) rows.unshift({ kind: k, found: `None found in the ${it}`, official: k === 'Live DNS / RDAP' ? RULE : !e ? NOT_ON : k === 'Domain / URL' ? e.domains.join(', ') : k === 'Email address' ? e.domains.map(d => '@' + d).join(', ') : listed.slice(0, 3).join(', ') || 'No number on file', state: 'none', note: '', diff: '', marks: [] });
-  const order = ['Trade name', 'Company name', 'Domain / URL', 'Email address', 'Reply-to address', 'Email against website', 'Phone / Number', 'Sender name', 'IBAN', 'Tax number (TRN)', 'Trade licence', 'File metadata', 'Web search', 'Live DNS / RDAP']; rows.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const order = ['X account', 'Trade name', 'Company name', 'Domain / URL', 'Email address', 'Reply-to address', 'Email against website', 'Phone / Number', 'Sender name', 'IBAN', 'Tax number (TRN)', 'Trade licence', 'File metadata', 'Web search', 'Live DNS / RDAP']; rows.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 
   /* --- Risk Score --- */
-  const real = rows.filter(r => !['none', 'info'].includes(r.state)), bad = real.filter(r => r.state === 'mismatch'), open = real.filter(r => ['pending', 'unverified', 'failed'].indexOf(r.state) >= 0), fail = e && real.find(r => r.state === 'failed'), own = real.filter(r => r.state === 'match' && ['Domain / URL', 'Email address'].includes(r.kind)), phoneOk = real.some(r => r.state === 'match' && r.kind === 'Phone / Number'), blurry = F && F.ocr != null && F.ocr < 60;
+  const real = rows.filter(r => !['none', 'info'].includes(r.state)), bad = real.filter(r => r.state === 'mismatch'), open = real.filter(r => ['pending', 'unverified', 'failed'].indexOf(r.state) >= 0), fail = e && real.find(r => r.state === 'failed'), own = real.filter(r => r.state === 'match' && ['Domain / URL', 'Email address', 'X account'].includes(r.kind)), phoneOk = real.some(r => r.state === 'match' && r.kind === 'Phone / Number'), blurry = F && F.ocr != null && F.ocr < 60;
   const sd = mailS && domains.find(d => d.host === mailS.host), guarded = m.h?.dmarc === 'pass' || sd?.enforced, notes = [];
   /* Risk = starting score + penalties - verified offsets. Offsets apply only when everything matched and the live checks passed. */
   const pts = [['Starting score', 10]], add = (t, n) => { if (n) pts.push([t, n]); }, total = () => Math.min(100, Math.max(0, pts.reduce((a, x) => a + x[1], 0)));
@@ -1275,6 +1307,7 @@ function assess(m, domains, web, skipped = [], fixes = new Set()) {
   } else if (blurry) { add('The text was too unclear to compare', 50); label = 'Unverified (Manual Review Required)'; why = 'The text was too unclear to compare reliably.'; }
   else if ((e || confirmed) && own.length && !open.length && !F) { // Everything matches: 0 to 15
     if (mailS && !guarded) add('The sender\u2019s domain does not block forged email', 5); if (mailS && guarded) add('Exact sender, on a domain that blocks forged email', -5); if (phoneOk) add('Exact official phone number', -5); why = `Every address and number found matches the ${e ? `official record for ${e.name}` : 'web search result'}, character for character, and the live DNS check passed.`;
+    if (m.alone && own[0].kind === 'X account') why = `${own[0].found} is the official X account of ${e.name}, character for character. This checks the account, not what a screenshot or forwarded post says.`;
   } else if (fail) { // Inside an official domain, but not identical to anything on file
     add('On the real domain, but not identical to an address on file', 50); label = 'Unverified / Exact Match Failed'; proof = fail.diff ? fail : null; why = `${fail.found} is not identical to any official address on file for ${said}, so it is not verified. It uses the real domain, which makes a fake less likely but is not proof.`;
   } else if (e || confirmed) {
@@ -1295,7 +1328,7 @@ function assess(m, domains, web, skipped = [], fixes = new Set()) {
   if (F) doc.items.filter(x => !['iban', 'bank', 'trn'].includes(x.rule) && !/^Presented as an official/.test(x.label)).forEach(x => { notes.push({ label: x.label, why: x.note }); spans.push(...x.spans); });
 
   const lost = domains.filter(d => d.exists == null).length, noReg = domains.filter(d => d.reg?.state === 'failed').length;
-  const webLine = (domains.length ? `Checked live at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}: ${domains.length} ${domains.length === 1 ? 'domain' : 'domains'}, each for A, MX, SPF, DMARC and registration records.${lost ? ` DNS did not answer for ${lost}.` : ''}${noReg ? ` The registration lookup failed for ${noReg}.` : ''}` : `No email, link or domain was found in the ${it}, so there was nothing to look up live.`) + ({ failed: ' The web search did not answer, so it confirmed nothing.', done: confirmed ? ' A web search supports the claim.' : web.verdict === 'suspicious' ? ' A web search raised concerns.' : ' A web search gave no clear confirmation.' }[web.status] || '');
+  const webLine = (domains.length ? `Checked live at ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}: ${domains.length} ${domains.length === 1 ? 'domain' : 'domains'}, each for A, MX, SPF, DMARC and registration records.${lost ? ` DNS did not answer for ${lost}.` : ''}${noReg ? ` The registration lookup failed for ${noReg}.` : ''}` : `No email, link or domain was found in the ${it}, so there was nothing to look up live.`).replace(/^No email.*$/, x => m.handles.length ? 'X account names are compared with the official list. No live lookup is needed for them.' : x) + ({ failed: ' The web search did not answer, so it confirmed nothing.', done: confirmed ? ' A web search supports the claim.' : web.verdict === 'suspicious' ? ' A web search raised concerns.' : ' A web search gave no clear confirmation.' }[web.status] || '');
   /* Points for the Reviewer that no rule can settle */
   const weak = m.claim.weak && bad.length ? 'The name may only be mentioned, not claimed as the sender.' : '';
   const origin = bad.length ? '' : F ? (own.length ? 'file' : '') : own.length ? (mailS && !m.h?.dmarc ? 'a sender address can be forged. Pasting the full email headers would settle it' : !mailS && m.prose.trim().split(/\s+/).length > 3 ? 'an SMS or WhatsApp sender can be faked around real links' : '') : '';
@@ -1349,7 +1382,8 @@ function review(draft) {
     } else if (r.kind === 'Live DNS / RDAP') {
       const raw = draft.dns.find(d => r.found.startsWith(d.host) || r.found.startsWith(d.full)); if (!raw) continue; const live = raw.exists && !raw.absent && (raw.ip.length > 0 || raw.mail);
       if (r.state === 'match' && !live) say('BUG', 'compare', `The DNS answer for ${raw.host} does not show an active domain.`, { key: r.key }); else if (r.state === 'match') agreed.push(`${raw.host} is active in live DNS (${raw.who}).`); else if (r.state === 'mismatch') agreed.push(`${r.found}: confirmed as failed by live DNS.`);
-    } else if (r.state === 'mismatch') agreed.push(`${r.kind}: ${r.found} is a confirmed mismatch. ${r.note}.`);
+    } else if (r.kind === 'X account' && r.state === 'match' && !same(r.found.toLowerCase(), r.official.toLowerCase())) say('BUG', 'compare', `The draft called ${r.found} exact, but the official account is ${r.official}.`, { key: r.key });
+    else if (r.state === 'mismatch') agreed.push(`${r.kind}: ${r.found} is a confirmed mismatch. ${r.note}.`);
     else if (r.state === 'match' && r.kind === 'Email against website') { if (same(r.found, r.official)) agreed.push(`The email domain and website are both "${r.found}", character for character.`); else say('BUG', 'compare', `The email domain and website are not identical: ${r.found} and ${r.official}.`, { key: r.key }); }
     else if (r.state === 'match' && r.kind === 'Trade name') agreed.push(`The name "${r.found}" is spelled exactly as the official name.`);
     if (['pending', 'unverified', 'failed'].indexOf(r.state) >= 0) say('RISK', 'open', `${r.kind}: ${r.found}`, { row: r });
@@ -1571,6 +1605,7 @@ function nextSteps(r) {
   const s = [], e = r.claim.e, T = r.doc?.type, has = k => r.rows.some(x => x.kind.startsWith(k) && x.state !== 'none');
   if (r.level === 'high') s.push(r.doc ? '<b>Do not pay or sign</b> based on this file.' : '<b>Do not reply, pay or open the link.</b>');
   else if (r.level === 'med') s.push('<b>Treat this as unconfirmed</b> until you have checked it yourself.');
+  else if (r.m.alone && r.claim.e) s.push('<b>The account name matches.</b> Open X and find the post on that account before you share it. A screenshot can be faked.');
   else s.push('<b>The identity matches.</b> Still open the official app or type the address yourself instead of using the link.');
   if (e) s.push(esc(e.bank ? BANK_HOW : e.how)); else s.push('Find the company\u2019s website or number yourself, not from the ' + (r.file ? 'file' : 'message') + ', and ask if this came from them.');
   if (has('IBAN')) s.push('<b>Before any transfer</b>, call the company on a number you already trust and have them read the IBAN back to you.');
